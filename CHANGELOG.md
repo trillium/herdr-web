@@ -21,6 +21,13 @@
 - A **Ctrl+⏎** button on the mobile quick-key strip (after Esc/Tab/1/2/3) sends Ctrl+Enter to the
   active terminal as the CSI-u sequence `ESC [ 13 ; 5 u`, so phones and touch devices can trigger
   Ctrl+Enter, which legacy VT input cannot distinguish from plain Enter.
+- URLs printed in a terminal pane now also land on the `/links` page (source `terminal`, tagged
+  with the pane), so a link that scrolls away is still there. The browser scans the visible rows
+  plus the 200 above them, re-joins soft-wrapped URLs, and posts new ones to the new idempotent
+  `POST /api/links/ingest` (a URL already listed, read or dismissed, is never re-flagged). Text
+  only: a link whose visible text is a label rather than the URL (pi's markdown links, which are
+  OSC 8 hyperlinks) does not appear yet; that is a named follow-up.
+  ([#82](https://github.com/trillium/herdr-web/pull/82))
 
 - `--remote-machine <label>` (repeatable) shows a herdr saved machine (`herdr machine list`) as a
   remote without a herdr-web bridge on it: its snapshot, terminal view and typed input go through
@@ -347,6 +354,11 @@
   connection list and the priority/nickname mutations stay blocked. Needs a rebuilt bridge binary
   on the hub plus `npm run build:web`.
   [PR #84](https://github.com/trillium/herdr-web/pull/84).
+- Tapping or clicking a URL that an agent (pi) printed as an OSC 8 hyperlink did nothing in the
+  browser: ghostty-web 0.4.0 cannot resolve the link target, and the cell lookup stopped there
+  instead of falling back to the visible text. It now falls back, so URL-shaped links open again.
+  ([#82](https://github.com/trillium/herdr-web/pull/82))
+
 - Tapping a pane in the list could open a different pane (for example tapping Porter and landing
   on Zephyr). Shared navigation publishes each tap to the bridge and follows the bridge's selected
   pane back, but a remote bridge cannot accept that publish (the proxy allow-list returns 403), so
